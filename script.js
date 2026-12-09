@@ -16,6 +16,48 @@ document.addEventListener('DOMContentLoaded', () => {
   links.querySelectorAll('a').forEach(a => a.addEventListener('click',closeMenu));
   document.addEventListener('keydown', e => { if(e.key==='Escape' && mobile.matches && menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();} });
   mobile.addEventListener('change',closeMenu); syncMenu();
+
+  // Highlight the current section without changing the URL or browser history.
+  const navLinks = [...document.querySelectorAll('.nav a[href^="#"]')];
+  const navSections = navLinks.map(link => ({link, section: document.getElementById(link.hash.slice(1))})).filter(item => item.section);
+  const header = document.querySelector('header');
+  let currentSection = null, navFramePending = false;
+  function updateActiveNav() {
+    navFramePending = false;
+    if (!navSections.length) return;
+    const cutoff = Math.max(header.getBoundingClientRect().bottom + 36, window.innerHeight * .25);
+    let active = navSections[0];
+    for (const item of navSections) {
+      if (item.section.getBoundingClientRect().top <= cutoff) active = item;
+      else break;
+    }
+    const scrollRoot = document.scrollingElement || document.documentElement;
+    if (scrollRoot.scrollTop > 0 && scrollRoot.scrollTop + window.innerHeight >= scrollRoot.scrollHeight - 4) {
+      active = navSections[navSections.length - 1];
+    }
+    if (currentSection === active.section.id) return;
+    currentSection = active.section.id;
+    navSections.forEach(item => {
+      if (item === active) item.link.setAttribute('aria-current', 'location');
+      else item.link.removeAttribute('aria-current');
+    });
+  }
+  function scheduleActiveNav() {
+    if (!navFramePending) {
+      navFramePending = true;
+      requestAnimationFrame(updateActiveNav);
+    }
+  }
+  window.addEventListener('scroll', scheduleActiveNav, {passive:true});
+  window.addEventListener('resize', scheduleActiveNav, {passive:true});
+  window.addEventListener('load', scheduleActiveNav, {once:true});
+  window.addEventListener('hashchange', scheduleActiveNav);
+  if ('ResizeObserver' in window) {
+    const navObserver = new ResizeObserver(scheduleActiveNav);
+    navObserver.observe(document.querySelector('main'));
+    navObserver.observe(header);
+  }
+  updateActiveNav();
   // Filter experience cards by their category.
   const filters = document.querySelector('.filters');
   filters.hidden = false;
@@ -24,17 +66,24 @@ document.addEventListener('DOMContentLoaded', () => {
     filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
     cards.forEach(card => card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     document.querySelector('#filter-status').textContent = cards.filter(c=>!c.hidden).length + ' experiences shown.';
+    scheduleActiveNav();
   }));
   // Animate only when visible, and respect reduced-motion preferences.
   if ('IntersectionObserver' in window && !reduced.matches) {
     const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
       if(entry.isIntersecting){entry.target.classList.remove('pending');reveal.unobserve(entry.target);}
-    }),{threshold:.08});
-    document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('pending');reveal.observe(el);});
+    }),{threshold:0,rootMargin:'0px 0px 80px 0px'});
+    // Only animate sections initially below the viewport. Tall sections need no minimum visible fraction.
+    document.querySelectorAll('.reveal').forEach(el=>{
+      if(el.getBoundingClientRect().top>window.innerHeight+80){el.classList.add('pending');reveal.observe(el);}
+    });
+    // Direct navigation and keyboard focus must never leave content invisible.
+    document.addEventListener('focusin', e=>{const section=e.target.closest?.('.reveal.pending');if(section){section.classList.remove('pending');reveal.unobserve(section);}});
     const count = new IntersectionObserver(entries => entries.forEach(entry=>{
       if(!entry.isIntersecting)return;
       const el=entry.target, end=Number(el.dataset.count), decimals=Number(el.dataset.decimals||0);
-      const format=n=>(el.dataset.prefix||'')+n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+(el.dataset.suffix||'');
+      const numberFormat = new Intl.NumberFormat('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+      const format=n=>(el.dataset.prefix||'')+numberFormat.format(n)+(el.dataset.suffix||'');
       const start=performance.now();
       function frame(now){const t=Math.min((now-start)/950,1);el.textContent=format(end*(1-Math.pow(1-t,3)));if(t<1&&!reduced.matches)requestAnimationFrame(frame);else el.textContent=format(end);}
       requestAnimationFrame(frame);count.unobserve(el);

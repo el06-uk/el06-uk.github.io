@@ -14,4 +14,8 @@ dialog{border:0;border-radius:12px;padding:20px;background:white;color:var(--ink
 .stats .stat-source{display:block;margin-top:9px;color:#c4d8cb;font-size:.69rem;font-weight:600;line-height:1.45;letter-spacing:.025em}
 
 /* Display the trophy photograph as a separate, uncropped feature. */
-.mini-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-gallery .trophy-feature{grid-column:1/-1}.mini-gallery .trophy-feature img{width:100%;height:auto;max-height:360px;object-fit:contain;background:#edf2ee}.trophy-feature figcaption a{color:var(--green);font-weight:600}
+.mini-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-gallery .trophy-feature{grid-column:1/-1}.mini-gallery .trophy-feature img{width:100%;height:auto;max-height:360px;aspect-ratio:1038 / 1556;object-fit:contain;background:#edf2ee}.trophy-feature figcaption a{color:var(--green);font-weight:600}
+
+/* Active section: use an underline as well as color, without changing layout. */
+.nav #links a[aria-current="location"]{color:var(--green);text-decoration:underline;text-decoration-color:#b78127;text-decoration-thickness:3px;text-underline-offset:7px}.nav #links a.nav-cta[aria-current="location"]{background:var(--green);color:white;text-decoration:none}.nav .brand[aria-current="location"] .mark{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--gold)}
+@media(max-width:700px){.nav #links a[aria-current="location"]{text-underline-offset:5px}.nav #links a.nav-cta[aria-current="location"]{padding-left:10px;border-radius:5px}}
