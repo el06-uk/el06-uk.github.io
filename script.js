@@ -58,6 +58,27 @@ document.addEventListener('DOMContentLoaded', () => {
     navObserver.observe(header);
   }
   updateActiveNav();
+  // Persistent dark mode and a scroll-aware return-to-top control.
+  const themeButton = document.querySelector('#theme-toggle');
+  function syncTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    themeButton.setAttribute('aria-pressed', String(dark));
+    themeButton.setAttribute('aria-label', dark ? 'Enable light mode' : 'Enable dark mode');
+    themeButton.querySelector('[aria-hidden]').textContent = dark ? '☀' : '☾';
+    themeButton.querySelector('.theme-label').textContent = dark ? 'Light' : 'Dark';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#14221c' : '#154734';
+  }
+  themeButton.hidden = false; syncTheme();
+  themeButton.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch(e) {}
+    syncTheme();
+  });
+  const backTop = document.querySelector('#back-top');
+  function syncBackTop(){backTop.hidden=window.scrollY<600;}
+  window.addEventListener('scroll',syncBackTop,{passive:true});syncBackTop();
+  backTop.addEventListener('click',()=>{document.querySelector('.brand').focus({preventScroll:true});window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});});
   // Filter experience cards by their category.
   const filters = document.querySelector('.filters');
   filters.hidden = false;
@@ -67,6 +88,32 @@ document.addEventListener('DOMContentLoaded', () => {
     cards.forEach(card => card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     document.querySelector('#filter-status').textContent = cards.filter(c=>!c.hidden).length + ' experiences shown.';
     scheduleActiveNav();
+  }));
+  // Interactive evidence for skills; open project details or restore filtered cards.
+  const skillButtons = [...document.querySelectorAll('.skill-tag')];
+  const skillPanel = document.querySelector('#skill-evidence');
+  const skillLink = document.querySelector('#skill-link');
+  skillButtons.forEach(button => button.addEventListener('click',()=>{
+    const selected=button.getAttribute('aria-expanded')==='true';
+    skillButtons.forEach(item=>item.setAttribute('aria-expanded','false'));
+    if(selected){skillPanel.hidden=true;return;}
+    button.setAttribute('aria-expanded','true');
+    document.querySelector('#skill-name').textContent=button.textContent;
+    document.querySelector('#skill-detail').textContent=button.dataset.detail;
+    skillLink.hidden=!button.dataset.target;
+    if(button.dataset.target){skillLink.href='#'+button.dataset.target;skillLink.textContent=button.dataset.linkLabel;}
+    skillPanel.hidden=false;
+  }));
+  function prepareEvidenceTarget(link){
+    const id=link.hash.slice(1),target=document.getElementById(id);
+    if(!target)return;
+    if(target.classList.contains('experience')&&target.hidden)filters.querySelector('[data-filter="all"]').click();
+    if(target.tagName==='DETAILS')target.open=true;
+    target.closest('.reveal.pending')?.classList.remove('pending');
+  }
+  document.querySelectorAll('.evidence-link').forEach(link=>link.addEventListener('click',()=>prepareEvidenceTarget(link)));
+  document.querySelectorAll('.project-card').forEach(card=>card.addEventListener('toggle',()=>{
+    card.querySelector('.case-action').textContent=card.open?'Collapse case study':'Explore case study';scheduleActiveNav();
   }));
   // Animate only when visible, and respect reduced-motion preferences.
   if ('IntersectionObserver' in window && !reduced.matches) {
