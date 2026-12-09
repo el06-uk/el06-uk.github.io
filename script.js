@@ -8,14 +8,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const expanded = mobile.matches && menu.getAttribute('aria-expanded') === 'true';
     menu.hidden = !mobile.matches;
     links.hidden = mobile.matches && !expanded;
-    menu.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
+    menu.setAttribute('aria-label', 'Menu');
   }
   function closeMenu() { menu.setAttribute('aria-expanded','false'); syncMenu(); }
   menu.addEventListener('click', () => {
     menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
     syncMenu();
   });
-  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click',closeMenu));
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click',()=>{closeMenu();const target=document.getElementById(a.hash.slice(1));if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}}));
+  document.querySelector('.skip').addEventListener('click',()=>document.querySelector('#main').focus({preventScroll:true}));
   document.addEventListener('click', e=>{if(mobile.matches && menu.getAttribute('aria-expanded')==='true' && !e.target.closest('header'))closeMenu();});
   document.addEventListener('keydown', e => { if(e.key==='Escape' && mobile.matches && menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();} });
   mobile.addEventListener('change',closeMenu); syncMenu();
@@ -77,9 +78,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncTheme() {
     const dark = document.documentElement.dataset.theme === 'dark';
     themeButton.setAttribute('aria-pressed', String(dark));
-    themeButton.setAttribute('aria-label', dark ? 'Enable light mode' : 'Enable dark mode');
+    themeButton.setAttribute('aria-label', 'Dark mode');
     themeButton.querySelector('[aria-hidden]').textContent = dark ? '☀' : '☾';
-    themeButton.querySelector('.theme-label').textContent = dark ? 'Light' : 'Dark';
+    themeButton.querySelector('.theme-label').textContent = 'Dark';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#14221c' : '#154734';
   }
   themeButton.hidden = false; syncTheme();
@@ -111,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const skillButtons = [...document.querySelectorAll('.skill-tag')];
   const skillPanel = document.querySelector('#skill-evidence');
   const skillLink = document.querySelector('#skill-link');
+  const skillAnnouncement = document.querySelector('#skill-announcement');
   const compactSkills = window.matchMedia('(max-width:700px)');
   function positionSkillPanel(button){
     if(compactSkills.matches && button)button.closest('.card').append(skillPanel);
@@ -120,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
   skillButtons.forEach(button => button.addEventListener('click',()=>{
     const selected=button.getAttribute('aria-expanded')==='true';
     skillButtons.forEach(item=>item.setAttribute('aria-expanded','false'));
-    if(selected){skillPanel.hidden=true;return;}
+    if(selected){skillPanel.hidden=true;skillAnnouncement.textContent='Skill details collapsed.';scheduleActiveNav();return;}
     button.setAttribute('aria-expanded','true');
     document.querySelector('#skill-name').textContent=button.textContent;
     document.querySelector('#skill-detail').textContent=button.dataset.detail;
@@ -128,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(button.dataset.target){skillLink.href='#'+button.dataset.target;skillLink.textContent=button.dataset.linkLabel;}
     positionSkillPanel(button);
     skillPanel.hidden=false;
+    skillAnnouncement.textContent=button.textContent+': '+button.dataset.detail+(button.dataset.target?' Related project link available.':'');
     scheduleActiveNav();
   }));
   function prepareEvidenceTarget(link){
@@ -136,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(target.classList.contains('experience')&&target.hidden)filters.querySelector('[data-filter="all"]').click();
     if(target.tagName==='DETAILS')target.open=true;
     target.closest('.reveal.pending')?.classList.remove('pending');
+    target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
   }
   document.querySelectorAll('.evidence-link').forEach(link=>link.addEventListener('click',()=>prepareEvidenceTarget(link)));
   document.querySelectorAll('.project-card').forEach(card=>card.addEventListener('toggle',()=>{
@@ -181,5 +185,5 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.querySelector('#close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  dialog.addEventListener('close',()=>opener?.focus());
+  dialog.addEventListener('close',()=>{if(opener && opener.isConnected && !opener.closest('[hidden]'))opener.focus();});
 });

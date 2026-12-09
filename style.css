@@ -181,3 +181,21 @@ dialog img{max-height:calc(90vh - 110px);max-height:calc(90dvh - 110px);height:a
  .photos figure figcaption,.mini-gallery figure:not(.trophy-feature) figcaption,.project>figure figcaption{opacity:1;transform:none}
  .btn:hover{transform:none}
 }
+
+/* Accessibility refinements: contrasting focus indicators, visible control boundaries, and unobscured keyboard focus. */
+:root{--focus:#80540c;--control-border:#6e8576}
+:root[data-theme="dark"]{--focus:#f2ca86;--control-border:#829e8a}
+.hero,.contact,.identity,footer{--focus:#f2ca86}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.project-card summary:focus-visible,.gallery-trigger:focus-visible,#experience-law.law-expanded .gallery-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:-4px}
+.gallery-trigger:focus-visible img{outline:3px solid #fff;outline-offset:-7px}
+.filters button:not([aria-pressed=true]),.skill-tag:not([aria-expanded=true]),.nav button,dialog button{border-color:var(--control-border)}
+:root[data-theme="dark"] .skill-tag:not([aria-expanded=true]){border-color:var(--control-border)}
+.nav #links a[aria-current="location"]{text-decoration-color:var(--focus)}
+main :is(a,button,summary,[tabindex="-1"]){scroll-margin-block:12px}
+main:focus,section[tabindex="-1"]:focus,article[tabindex="-1"]:focus,details[tabindex="-1"]:focus{outline:none}
+main :is(a,button,summary):focus-visible{scroll-margin-bottom:90px}
+.reveal:focus-within{opacity:1;transform:none}
+.photos figure figcaption,.mini-gallery figure:not(.trophy-feature) figcaption,.project>figure figcaption{background:#071c15f5}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media(forced-colors:active){.nav #links a[aria-current="location"],.filters button[aria-pressed=true],.skill-tag[aria-expanded=true]{outline:2px solid Highlight;outline-offset:-2px}.reading-progress{forced-color-adjust:none}}
