@@ -60,3 +60,7 @@ dialog{border:0;border-radius:12px;padding:20px;background:white;color:var(--ink
 @media(max-width:900px){.journey-grid{grid-template-columns:1fr}.storyboard-strip{max-width:530px;margin-inline:auto}.story-phone{font-size:.76rem}.phone-content{padding:12px 8px}.phone-content strong{font-size:.86rem}}
 @media(max-width:700px){.academic-context,.academic-areas,.contribution-grid{grid-template-columns:1fr}.academic-status{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px}.academic-status .eyebrow,.academic-status p{grid-column:1/-1}.academic-status strong{margin-top:0}.academic-areas article,.contribution-grid article{padding:16px}.journey{padding:12px}.academic-part{margin-top:24px;padding-top:20px}.storyboard-strip{gap:5px}}
 @media(max-width:390px){.storyboard-strip{grid-template-columns:1fr;max-width:225px;gap:12px}.story-phone{font-size:.84rem}.phone-content{padding:12px;min-height:125px}.phone-content strong{font-size:.96rem}.phone-bar,.phone-step,.phone-muted,.phone-item small{font-size:.76rem}}
+
+/* Scroll reading progress: a gold, non-interactive line along the sticky header. */
+.reading-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;overflow:hidden}.reading-progress span{display:block;width:100%;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left center}.reading-progress[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.reading-progress span{transition:none}}

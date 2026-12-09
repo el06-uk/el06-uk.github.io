@@ -22,8 +22,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const navSections = navLinks.map(link => ({link, section: document.getElementById(link.hash.slice(1))})).filter(item => item.section);
   const header = document.querySelector('header');
   let currentSection = null, navFramePending = false;
+  const readingProgress = document.querySelector('#reading-progress');
+  const progressFill = readingProgress.querySelector('span');
+  function updateReadingProgress() {
+    const root = document.scrollingElement || document.documentElement;
+    const scrollable = root.scrollHeight - root.clientHeight;
+    readingProgress.hidden = scrollable <= 0;
+    const fraction = scrollable > 0 ? Math.max(0, Math.min(1, root.scrollTop / scrollable)) : 0;
+    progressFill.style.transform = 'scaleX(' + fraction + ')';
+  }
   function updateActiveNav() {
     navFramePending = false;
+    updateReadingProgress();
     if (!navSections.length) return;
     const cutoff = Math.max(header.getBoundingClientRect().bottom + 36, window.innerHeight * .25);
     let active = navSections[0];
@@ -56,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const navObserver = new ResizeObserver(scheduleActiveNav);
     navObserver.observe(document.querySelector('main'));
     navObserver.observe(header);
+    navObserver.observe(document.body);
   }
   updateActiveNav();
   // Persistent dark mode and a scroll-aware return-to-top control.
