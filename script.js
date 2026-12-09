@@ -3,17 +3,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const menu = document.querySelector('#menu');
   const links = document.querySelector('#links');
-  const mobile = window.matchMedia('(max-width:700px)');
+  const mobile = window.matchMedia('(max-width:900px)');
   function syncMenu() {
+    const expanded = mobile.matches && menu.getAttribute('aria-expanded') === 'true';
     menu.hidden = !mobile.matches;
-    links.hidden = mobile.matches && menu.getAttribute('aria-expanded') !== 'true';
+    links.hidden = mobile.matches && !expanded;
+    menu.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
   }
   function closeMenu() { menu.setAttribute('aria-expanded','false'); syncMenu(); }
   menu.addEventListener('click', () => {
     menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
     syncMenu();
   });
-  links.querySelectorAll('a').forEach(a => a.addEventListener('click',closeMenu));
+  document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click',closeMenu));
+  document.addEventListener('click', e=>{if(mobile.matches && menu.getAttribute('aria-expanded')==='true' && !e.target.closest('header'))closeMenu();});
   document.addEventListener('keydown', e => { if(e.key==='Escape' && mobile.matches && menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();} });
   mobile.addEventListener('change',closeMenu); syncMenu();
 
@@ -108,6 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const skillButtons = [...document.querySelectorAll('.skill-tag')];
   const skillPanel = document.querySelector('#skill-evidence');
   const skillLink = document.querySelector('#skill-link');
+  const compactSkills = window.matchMedia('(max-width:700px)');
+  function positionSkillPanel(button){
+    if(compactSkills.matches && button)button.closest('.card').append(skillPanel);
+    else document.querySelector('#skills .skill-grid').after(skillPanel);
+  }
+  compactSkills.addEventListener('change',()=>positionSkillPanel(skillButtons.find(button=>button.getAttribute('aria-expanded')==='true')));
   skillButtons.forEach(button => button.addEventListener('click',()=>{
     const selected=button.getAttribute('aria-expanded')==='true';
     skillButtons.forEach(item=>item.setAttribute('aria-expanded','false'));
@@ -117,7 +126,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#skill-detail').textContent=button.dataset.detail;
     skillLink.hidden=!button.dataset.target;
     if(button.dataset.target){skillLink.href='#'+button.dataset.target;skillLink.textContent=button.dataset.linkLabel;}
+    positionSkillPanel(button);
     skillPanel.hidden=false;
+    scheduleActiveNav();
   }));
   function prepareEvidenceTarget(link){
     const id=link.hash.slice(1),target=document.getElementById(id);

@@ -96,3 +96,88 @@ dialog{border:0;border-radius:12px;padding:20px;background:white;color:var(--ink
 #experience-law.law-expanded .mini-gallery figure:first-child,#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:auto}
 @supports selector(:has(*)){#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery{grid-template-columns:minmax(0,1fr)}#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery figure:first-child{grid-column:auto}}
 }
+
+/* Mobile responsiveness: compact navigation, generous touch targets and readable media. */
+.wrap,.hero-grid>*,.split>*,.stats>*,.cards>*,.skill-grid>*,.education>*,.photos>*,.project-stats>*,.identity-grid>*,.case-grid>*{min-width:0}
+.card,.stats>div,.identity,.case-title,.academic-team-note,.tags span,.skill-tag{overflow-wrap:anywhere}
+.btn,.filters button,.skill-tag,#theme-toggle,#menu,#back-top,dialog button{min-height:44px}
+#theme-toggle,#menu,#back-top,dialog button{min-width:44px}
+dialog button{width:44px;height:44px}
+dialog{max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+dialog img{max-height:calc(90vh - 110px);max-height:calc(90dvh - 110px);height:auto;width:auto}
+@media(min-width:901px) and (max-width:1050px){.nav{gap:14px}.nav #links{gap:12px;font-size:.8rem}.theme-label{display:none}}
+@media(max-width:900px){
+ html{scroll-padding-top:84px}
+ .nav{flex-wrap:wrap;min-height:64px;padding-block:9px;gap:6px 12px}
+ .nav-controls{order:1;margin-left:auto;flex-shrink:0}
+ .nav #links{order:2;flex:0 0 100%;width:100%;min-width:0;flex-direction:column;align-items:stretch;gap:0;font-size:.95rem;max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;padding-block:4px}
+ .nav #links li{min-width:0}
+ .nav #links a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:5px}
+ .nav #links a[aria-current="location"]{text-underline-offset:5px}
+ .nav #links .nav-cta{border:0}
+ .nav button{padding:6px 10px}
+ #theme-toggle{justify-content:center}
+ .theme-label{display:inline}
+ #experience .cards[data-active-filter]:not([data-active-filter="all"]){grid-template-columns:minmax(0,1fr)}
+ .project-card summary{min-height:44px}
+ .photos figure figcaption,.mini-gallery figure:not(.trophy-feature) figcaption,.project>figure figcaption{font-size:.8rem}
+}
+@media(max-width:700px){
+ .wrap{width:calc(100% - 32px)}
+ .section{padding-block:48px}
+ .hero{padding-top:42px}
+ .hero-grid{gap:28px}
+ .hero h1{font-size:clamp(3.3rem,13vw,5.5rem)}
+ .portrait-wrap{justify-self:center;max-width:min(290px,100%)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stats>div{padding:16px 9px!important}
+ .stats strong{font-size:clamp(1.65rem,7vw,2.3rem)}
+ .stats .stat-source{font-size:.72rem}
+ .actions{gap:10px}
+ .actions .btn{flex:1 1 150px;text-align:center;padding-inline:12px}
+ .filters{gap:8px}
+ .filters button{font-size:.86rem;padding:9px 13px}
+ .skill-tag{font-size:.84rem;padding:9px 12px}
+ .card{padding:18px}
+ .project-card{padding:0}
+ .project-card summary,.case-body{padding-inline:18px}
+ .skill-evidence{margin-top:14px;padding:16px}
+ .photos img{height:auto;aspect-ratio:4/3;object-fit:cover}
+ .mini-gallery img{height:auto;aspect-ratio:4/3}
+ .mini-gallery .trophy-feature img{aspect-ratio:auto;max-height:420px}
+ .project>figure img{max-height:420px;object-fit:contain}
+ dialog{max-width:calc(100vw - 24px);padding:12px}
+ dialog p{font-size:.9rem;line-height:1.5}
+ #back-top{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));padding:10px 14px}
+ footer{padding-bottom:76px}
+ footer .wrap{flex-wrap:wrap;gap:12px}
+}
+@media(max-width:600px){
+ .storyboard-strip{grid-template-columns:minmax(0,1fr);max-width:280px;gap:12px}
+ .story-phone{font-size:.875rem}
+ .phone-bar,.phone-step,.phone-muted,.phone-item small{font-size:.8rem}
+ .phone-content{padding:14px;min-height:138px;gap:9px}
+ .phone-content strong{font-size:1rem}
+ #experience-law.law-expanded .mini-gallery,#experience .cards[data-active-filter="law"] .mini-gallery{grid-template-columns:minmax(0,1fr)}
+ #experience-law.law-expanded .mini-gallery figure:first-child,#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:auto}
+ @supports selector(:has(*)){#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery{grid-template-columns:minmax(0,1fr)}#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery figure:first-child{grid-column:auto}}
+}
+@media(max-width:390px){
+ .wrap{width:calc(100% - 24px)}
+ .nav{gap:6px}
+ .brand{font-size:.88rem;gap:7px}
+ .mark{width:34px;height:34px;flex-shrink:0}
+ .nav-controls{gap:5px}
+ .nav button{padding:5px 8px}
+ .theme-label,.menu-label{display:none}
+ .actions .btn{flex-basis:100%}
+ .photos{grid-template-columns:minmax(0,1fr)}
+ .academic-card .case-body{padding:14px}
+ .journey{padding:10px}
+ .project-stats{gap:10px}
+}
+@media(hover:none),(pointer:coarse){
+ .gallery-trigger:focus-visible{outline-offset:-3px}
+ .photos figure figcaption,.mini-gallery figure:not(.trophy-feature) figcaption,.project>figure figcaption{opacity:1;transform:none}
+ .btn:hover{transform:none}
+}
