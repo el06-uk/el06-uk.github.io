@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalImage=dialog.querySelector('img');
   let opener;
   document.querySelectorAll('img.asset').forEach(img=>{
-    const fail=()=>{const figure=img.closest('figure');if(figure)figure.hidden=true;else img.hidden=true;};
+    const fail=()=>{const figure=img.closest('figure');if(figure && !figure.classList.contains('trophy-feature'))figure.hidden=true;else img.hidden=true;};
     const ready=()=>{
       if(!img.classList.contains('gallery')||typeof dialog.showModal!=='function'||img.parentElement.classList.contains('gallery-trigger'))return;
       const button=document.createElement('button');button.type='button';button.className='gallery-trigger';button.setAttribute('aria-label','Enlarge: '+img.alt);

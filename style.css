@@ -12,3 +12,6 @@ dialog{border:0;border-radius:12px;padding:20px;background:white;color:var(--ink
 
 /* Experience attribution beneath hero metrics */
 .stats .stat-source{display:block;margin-top:9px;color:#c4d8cb;font-size:.69rem;font-weight:600;line-height:1.45;letter-spacing:.025em}
+
+/* Display the trophy photograph as a separate, uncropped feature. */
+.mini-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.mini-gallery .trophy-feature{grid-column:1/-1}.mini-gallery .trophy-feature img{width:100%;height:auto;max-height:360px;object-fit:contain;background:#edf2ee}.trophy-feature figcaption a{color:var(--green);font-weight:600}
