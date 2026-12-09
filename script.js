@@ -94,8 +94,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const filters = document.querySelector('.filters');
   filters.hidden = false;
   const cards = [...document.querySelectorAll('.experience')];
+  const experienceGrid = document.querySelector('#experience .cards');
+  experienceGrid.dataset.activeFilter = 'all';
   filters.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
     filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
+    experienceGrid.dataset.activeFilter = button.dataset.filter;
     cards.forEach(card => card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     document.querySelector('#filter-status').textContent = cards.filter(c=>!c.hidden).length + ' experiences shown.';
     scheduleActiveNav();
