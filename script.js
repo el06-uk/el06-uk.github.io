@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
   filters.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
     filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
     experienceGrid.dataset.activeFilter = button.dataset.filter;
+    document.querySelector('#experience-law').classList.toggle('law-expanded', button.dataset.filter === 'law');
     cards.forEach(card => card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
     document.querySelector('#filter-status').textContent = cards.filter(c=>!c.hidden).length + ' experiences shown.';
     scheduleActiveNav();

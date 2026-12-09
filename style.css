@@ -65,16 +65,34 @@ dialog{border:0;border-radius:12px;padding:20px;background:white;color:var(--ink
 .reading-progress{position:absolute;left:0;right:0;bottom:-1px;height:3px;pointer-events:none;overflow:hidden}.reading-progress span{display:block;width:100%;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left center}.reading-progress[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.reading-progress span{transition:none}}
 
-/* Expanded Mock Trial gallery only when the Law experience filter is selected. */
+/* Expanded Mock Trial gallery: two columns on desktop and tablets, stacked on phones. */
 #experience .cards[data-active-filter="law"]{grid-template-columns:minmax(0,1fr)}
-#experience .cards[data-active-filter="law"] #experience-law{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.35fr);gap:clamp(20px,3vw,38px);align-items:start}
-#experience .cards[data-active-filter="law"] .law-description{min-width:0}
-#experience .cards[data-active-filter="law"] .mini-gallery{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
-#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:1/-1}
-#experience .cards[data-active-filter="law"] .mini-gallery .trophy-feature{grid-column:auto}
-#experience .cards[data-active-filter="law"] .mini-gallery img{height:auto;aspect-ratio:3/4;max-height:410px;object-fit:contain;background:#edf2ee}
-#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child img{aspect-ratio:4/3;max-height:360px}
-:root[data-theme="dark"] #experience .cards[data-active-filter="law"] .mini-gallery img{background:#14221c}
-#experience .cards[data-active-filter="law"] .mini-gallery .gallery-trigger:focus-visible{outline-offset:-4px}
-@media(max-width:800px){#experience .cards[data-active-filter="law"] #experience-law{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:390px){#experience .cards[data-active-filter="law"] .mini-gallery{grid-template-columns:minmax(0,1fr)}#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:auto}}
+#experience-law.law-expanded,#experience .cards[data-active-filter="law"] #experience-law{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,3vw,36px);align-items:start}
+#experience-law.law-expanded .law-description,#experience .cards[data-active-filter="law"] .law-description{min-width:0}
+#experience-law.law-expanded .mini-gallery,#experience .cards[data-active-filter="law"] .mini-gallery{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#experience-law.law-expanded .mini-gallery figure:first-child,#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:1/-1}
+#experience-law.law-expanded .mini-gallery .trophy-feature,#experience .cards[data-active-filter="law"] .mini-gallery .trophy-feature{grid-column:auto}
+#experience-law.law-expanded .mini-gallery img,#experience .cards[data-active-filter="law"] .mini-gallery img{height:auto;aspect-ratio:3/4;max-height:450px;object-fit:contain;background:#edf2ee}
+#experience-law.law-expanded .mini-gallery figure:first-child img,#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child img{aspect-ratio:4/3;max-height:420px}
+:root[data-theme="dark"] #experience-law.law-expanded .mini-gallery img,:root[data-theme="dark"] #experience .cards[data-active-filter="law"] .mini-gallery img{background:#14221c}
+#experience-law.law-expanded .gallery-trigger:focus-visible{outline-offset:-4px}
+/* Independent fallback based on the filter's existing accessible selected state. */
+@supports selector(:has(*)){
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .cards{grid-template-columns:minmax(0,1fr)}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) #experience-law{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,3vw,36px);align-items:start}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery figure:first-child{grid-column:1/-1}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery .trophy-feature{grid-column:auto}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery img{height:auto;aspect-ratio:3/4;max-height:450px;object-fit:contain;background:#edf2ee}
+#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery figure:first-child img{aspect-ratio:4/3;max-height:420px}
+:root[data-theme="dark"] #experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery img{background:#14221c}
+}
+@media(max-width:600px){
+#experience-law.law-expanded,#experience .cards[data-active-filter="law"] #experience-law{grid-template-columns:minmax(0,1fr)}
+@supports selector(:has(*)){#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) #experience-law{grid-template-columns:minmax(0,1fr)}}
+}
+@media(max-width:390px){
+#experience-law.law-expanded .mini-gallery,#experience .cards[data-active-filter="law"] .mini-gallery{grid-template-columns:minmax(0,1fr)}
+#experience-law.law-expanded .mini-gallery figure:first-child,#experience .cards[data-active-filter="law"] .mini-gallery figure:first-child{grid-column:auto}
+@supports selector(:has(*)){#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery{grid-template-columns:minmax(0,1fr)}#experience:has(.filters button[data-filter="law"][aria-pressed="true"]) .mini-gallery figure:first-child{grid-column:auto}}
+}
