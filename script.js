@@ -60,6 +60,4 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   dialog.addEventListener('close',()=>opener?.focus());
-  // Reveal résumé links only when the actual PDF is available.
-  fetch('resume.pdf',{method:'HEAD'}).then(r=>{if(r.ok && (r.headers.get('content-type')||'').includes('application/pdf'))document.querySelectorAll('.resume').forEach(a=>a.hidden=false);}).catch(()=>{});
 });
