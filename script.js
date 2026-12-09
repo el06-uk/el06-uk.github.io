@@ -1,0 +1,65 @@
+/* Progressive enhancement: core content remains readable without JavaScript. */
+document.addEventListener('DOMContentLoaded', () => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const menu = document.querySelector('#menu');
+  const links = document.querySelector('#links');
+  const mobile = window.matchMedia('(max-width:700px)');
+  function syncMenu() {
+    menu.hidden = !mobile.matches;
+    links.hidden = mobile.matches && menu.getAttribute('aria-expanded') !== 'true';
+  }
+  function closeMenu() { menu.setAttribute('aria-expanded','false'); syncMenu(); }
+  menu.addEventListener('click', () => {
+    menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+    syncMenu();
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click',closeMenu));
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && mobile.matches && menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();} });
+  mobile.addEventListener('change',closeMenu); syncMenu();
+  // Filter experience cards by their category.
+  const filters = document.querySelector('.filters');
+  filters.hidden = false;
+  const cards = [...document.querySelectorAll('.experience')];
+  filters.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+    filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b===button)));
+    cards.forEach(card => card.hidden = button.dataset.filter !== 'all' && card.dataset.category !== button.dataset.filter);
+    document.querySelector('#filter-status').textContent = cards.filter(c=>!c.hidden).length + ' experiences shown.';
+  }));
+  // Animate only when visible, and respect reduced-motion preferences.
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
+      if(entry.isIntersecting){entry.target.classList.remove('pending');reveal.unobserve(entry.target);}
+    }),{threshold:.08});
+    document.querySelectorAll('.reveal').forEach(el=>{el.classList.add('pending');reveal.observe(el);});
+    const count = new IntersectionObserver(entries => entries.forEach(entry=>{
+      if(!entry.isIntersecting)return;
+      const el=entry.target, end=Number(el.dataset.count), decimals=Number(el.dataset.decimals||0);
+      const format=n=>(el.dataset.prefix||'')+n.toLocaleString('en-US',{minimumFractionDigits:decimals,maximumFractionDigits:decimals})+(el.dataset.suffix||'');
+      const start=performance.now();
+      function frame(now){const t=Math.min((now-start)/950,1);el.textContent=format(end*(1-Math.pow(1-t,3)));if(t<1&&!reduced.matches)requestAnimationFrame(frame);else el.textContent=format(end);}
+      requestAnimationFrame(frame);count.unobserve(el);
+    }),{threshold:.5});
+    document.querySelectorAll('[data-count]').forEach(el=>count.observe(el));
+    reduced.addEventListener('change',()=>{if(reduced.matches)document.querySelectorAll('.pending').forEach(el=>el.classList.remove('pending'));});
+  }
+  // Only display successfully loaded images; keep captions with their image.
+  const dialog=document.querySelector('#lightbox');
+  const modalImage=dialog.querySelector('img');
+  let opener;
+  document.querySelectorAll('img.asset').forEach(img=>{
+    const fail=()=>{const figure=img.closest('figure');if(figure)figure.hidden=true;else img.hidden=true;};
+    const ready=()=>{
+      if(!img.classList.contains('gallery')||typeof dialog.showModal!=='function'||img.parentElement.classList.contains('gallery-trigger'))return;
+      const button=document.createElement('button');button.type='button';button.className='gallery-trigger';button.setAttribute('aria-label','Enlarge: '+img.alt);
+      img.before(button);button.append(img);
+      button.addEventListener('click',()=>{opener=button;modalImage.src=img.currentSrc||img.src;modalImage.alt=img.alt;dialog.querySelector('p').textContent=button.closest('figure').querySelector('figcaption')?.textContent||img.alt;dialog.showModal();});
+    };
+    img.addEventListener('error',fail);img.addEventListener('load',ready);
+    if(img.complete){if(img.naturalWidth)ready();else fail();}
+  });
+  document.querySelector('#close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  dialog.addEventListener('close',()=>opener?.focus());
+  // Reveal résumé links only when the actual PDF is available.
+  fetch('resume.pdf',{method:'HEAD'}).then(r=>{if(r.ok && (r.headers.get('content-type')||'').includes('application/pdf'))document.querySelectorAll('.resume').forEach(a=>a.hidden=false);}).catch(()=>{});
+});
